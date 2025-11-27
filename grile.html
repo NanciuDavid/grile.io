@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSIE - AI & LLMs Quiz</title>
+    <style>
+        :root {
+            --primary-color: #0078d4;
+            --success-color: #d4edda;
+            --success-text: #155724;
+            --error-color: #f8d7da;
+            --error-text: #721c24;
+            --bg-color: #f3f2f1;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2b2b2b;
+            margin-bottom: 40px;
+        }
+
+        .quiz-section {
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+
+        .question-block {
+            margin-bottom: 25px;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #eee;
+        }
+
+        .question-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .options label {
+            display: block;
+            margin-bottom: 8px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .options label:hover {
+            background-color: #f0f0f0;
+        }
+
+        input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        button.submit-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        button.submit-btn:hover {
+            background-color: #005a9e;
+        }
+
+        /* Feedback styles */
+        .correct-answer {
+            background-color: var(--success-color) !important;
+            color: var(--success-text);
+            border: 1px solid #c3e6cb;
+        }
+
+        .wrong-answer {
+            background-color: var(--error-color) !important;
+            color: var(--error-text);
+            border: 1px solid #f5c6cb;
+        }
+
+        .explanation {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>CSIE - AI & LLMs Practice Quizzes</h1>
+
+    <div class="quiz-section" id="quiz1">
+        <h2>Quiz 1: Pre-training, Scaling, and Orchestration</h2>
+        <form id="form1">
+            </form>
+        <button class="submit-btn" onclick="checkQuiz(1)">Verifică Quiz 1</button>
+    </div>
+
+    <div class="quiz-section" id="quiz2">
+        <h2>Quiz 2: Transformer Architecture</h2>
+        <form id="form2">
+            </form>
+        <button class="submit-btn" onclick="checkQuiz(2)">Verifică Quiz 2</button>
+    </div>
+</div>
+
+<script>
+    // Data for Quiz 1
+    const quiz1Data = [
+        {
+            q: "Which three components form the technical definition of a 'Large' Language Model?",
+            options: [
+                "Pre-training, Fine-Tuning, and Orchestration",
+                "Model Size (Parameters), Data Size (Tokens), and Compute (FLOPs)",
+                "Attention Mechanism, Transformer Layers, and Output Tokens",
+                "Training Cost, GPU Count, and Inference Speed"
+            ],
+            correct: 1 // 0-based index
+        },
+        {
+            q: "What is the primary and relentless objective of a model during the pre-training phase?",
+            options: [
+                "To predict the next token in a sequence",
+                "To answer factual questions with perfect accuracy",
+                "To classify text into different categories",
+                "To learn from specific human-provided examples for a task"
+            ],
+            correct: 0
+        },
+        {
+            q: "What is the core principle established by the 'Scaling Laws' for language models?",
+            options: [
+                "Bigger models are less 'sample-efficient' and require more data to learn simple concepts.",
+                "The optimal training strategy is to use a small model and train it on a huge dataset multiple times.",
+                "Model performance improves predictably as model size, data size, and compute are increased.",
+                "Model performance is determined solely by the number of parameters."
+            ],
+            correct: 2
+        },
+        {
+            q: "According to the 'Chinchilla Law', what was the main flaw in the training recipe for the original GPT-3 model?",
+            options: [
+                "It had a massive number of parameters relative to the amount of training data it processed.",
+                "It was trained on low-quality data scraped from social media.",
+                "It was trained for too long, which led to a waste of compute resources.",
+                "It used a smaller number of parameters than the optimal recipe recommended."
+            ],
+            correct: 0
+        },
+        {
+            q: "In a Mixture of Experts (MoE) architecture, what is the specific function of the 'router' network?",
+            options: [
+                "It is a large Feed-Forward Network (FFN) that processes all the information.",
+                "It allows different tokens in a sequence to look at each other for context.",
+                "It selects which one or two specialised 'expert' FFNs should process each individual token.",
+                "It combines the outputs from all the different experts to form a final answer."
+            ],
+            correct: 2
+        },
+        {
+            q: "What is the primary advantage of a 'sparse model' created using Mixture of Experts (MoE) compared to a traditional 'dense model'?",
+            options: [
+                "It allows the model to be trained faster by using less data.",
+                "It ensures that every parameter is used for every input, which maximises accuracy.",
+                "It completely removes the need for distributed training across many GPUs.",
+                "It achieves the knowledge capacity of a huge model but with the computational cost of a much smaller one."
+            ],
+            correct: 3
+        },
+        {
+            q: "Why is distributed training an absolute necessity for building a very large language model?",
+            options: [
+                "Training on a single GPU would be too slow, taking many years to complete.",
+                "A single GPU lacks the processing power to perform the complex matrix multiplications required.",
+                "The model's parameters, plus the memory for gradients and optimiser states, exceed a single GPU's memory.",
+                "It allows different versions of the model to be trained on different datasets for better generalisation."
+            ],
+            correct: 2
+        },
+        {
+            q: "Which distributed training technique is described as an 'assembly line' where a model's layers are split across different GPUs?",
+            options: [
+                "Data Parallelism",
+                "Pipeline Parallelism",
+                "Agentic Swarms",
+                "Tensor Parallelism"
+            ],
+            correct: 1
+        },
+        {
+            q: "Which of the following is identified as a key business limitation of a raw, pre-trained base model?",
+            options: [
+                "It requires continuous pre-training on new data to remain useful.",
+                "It is unable to understand specialised industry terminology.",
+                "It is ungoverned and cannot be securely connected to sensitive company data.",
+                "It is too slow to generate responses for real-time customer service."
+            ],
+            correct: 2
+        },
+        {
+            q: "What is the primary function of an 'Orchestration Layer' like the DRUID platform in the context of a business using an LLM?",
+            options: [
+                "To connect the LLM to business applications and provide essential governance and security.",
+                "To perform the initial, expensive pre-training of the base model.",
+                "To replace a company's existing systems, like a CRM, with a new AI system.",
+                "To design and build new Mixture of Experts models tailored for specific business tasks."
+            ],
+            correct: 0
+        }
+    ];
+
+    // Data for Quiz 2
+    const quiz2Data = [
+        {
+            q: "What is the primary advantage of a Transformer's self-attention mechanism compared to the sequential processing of an RNN?",
+            options: [
+                "It allows any token to directly interact with any other token in the sequence, solving the long-range dependency problem.",
+                "It converts words into more meaningful numerical embeddings before processing begins.",
+                "It processes text faster by reading one word at a time with a more efficient memory system.",
+                "It uses a larger, more complex hidden state vector to store more information from the start of a sentence."
+            ],
+            correct: 0
+        },
+        {
+            q: "An NLP model is used to determine if an incoming support ticket should be labelled 'Urgent', 'High Priority', or 'Standard'. How is this task best described in the context of modern LLMs?",
+            options: [
+                "It is an embedding task, because the model must first understand the meaning of the ticket.",
+                "It is purely a generation task, as the model must write the text for the correct label.",
+                "Logically it is a classification task, but it is implemented by the LLM as a generation task.",
+                "It is purely a classification task, as the model is choosing from a fixed set of labels."
+            ],
+            correct: 2
+        },
+        {
+            q: "What is the main reason modern NLP models use subword tokenisation instead of treating each full word as a single token?",
+            options: [
+                "It ensures that every token corresponds to a single grammatical unit, like a noun or verb.",
+                "It makes the process of creating embeddings significantly faster for the model.",
+                "It allows the model to handle rare or previously unseen words by constructing them from known smaller pieces.",
+                "It simplifies the model's architecture by reducing the number of layers required."
+            ],
+            correct: 2
+        },
+        {
+            q: "Which statement best describes the 'long-range dependency problem' that was a critical flaw in RNNs?",
+            options: [
+                "The model cannot process text in parallel, making it too slow to train on modern hardware like GPUs.",
+                "The model struggles to process multiple sentences at once, limiting its application to single-sentence tasks.",
+                "The model's memory of information from early in a sequence tends to fade or be overwritten by the time it processes later parts.",
+                "The model requires an excessively large vocabulary to understand the dependencies between different words."
+            ],
+            correct: 2
+        },
+        {
+            q: "In the Query, Key, and Value (QKV) mechanism of self-attention, what is the primary role of a token's 'Query' vector?",
+            options: [
+                "It represents what the token is looking for in the rest of the sentence to better understand its own context.",
+                "It holds the actual information or meaning that the token will provide to other tokens that pay attention to it.",
+                "It acts as a descriptive label, advertising what kind of information the token itself represents for other tokens to find.",
+                "It is the final, contextually-rich representation of the token after the attention calculation is complete."
+            ],
+            correct: 0
+        },
+        {
+            q: "How does the fundamental design of an RNN make it difficult to parallelise its computations?",
+            options: [
+                "The embedding lookup table is locked during processing, preventing multiple lookups at once.",
+                "Each token's output depends on the result of the immediately preceding token's computation.",
+                "The QKV matrices are too large to fit into the memory of a single GPU.",
+                "The model must look at the entire sentence at once, which is a single, large operation."
+            ],
+            correct: 1
+        },
+        {
+            q: "What is the purpose of the 'embedding' step in the text-to-numbers pipeline?",
+            options: [
+                "To convert each token into a dense vector of numbers that captures its semantic meaning.",
+                "To break down long words into smaller, more common pieces that the model recognises.",
+                "To group tokens into a fixed-size block that is easier for the model to process.",
+                "To assign a unique ID number to each token based on its frequency in the training data."
+            ],
+            correct: 0
+        },
+        {
+            q: "The lecture describes the RNN's hidden state as an 'information bottleneck'. Why is this the case for long sentences?",
+            options: [
+                "The model can only update the hidden state after it has finished reading the entire sentence.",
+                "The hidden state can only store information about nouns and verbs, forgetting other parts of speech.",
+                "All information about the entire preceding sequence must be compressed into a single, fixed-size vector.",
+                "The hidden state is cleared and reset for every new sentence, preventing context from flowing between them."
+            ],
+            correct: 2
+        },
+        {
+            q: "The original 'Attention Is All You Need' paper introduced the Transformer for machine translation. What was the function of its two-part Encoder-Decoder architecture?",
+            options: [
+                "Both the Encoder and Decoder would process the input sentence in parallel to increase speed.",
+                "The Encoder would classify the input sentence's sentiment, and the Decoder would generate the translation",
+                "The Encoder would generate a draft translation, and the Decoder would review and correct it.",
+                "The Encoder would read the source sentence (e.g., in English), and the Decoder would generate the target sentence (e.g., in French) while looking back at the encoder's output."
+            ],
+            correct: 3
+        },
+        {
+            q: "Which statement best captures the core concept of self-attention as the 'Aha!' solution presented in the lecture?",
+            options: [
+                "The model pays attention only to the most important word in the sentence, such as the main subject or verb.",
+                "Instead of a shared memory, each word maintains its own separate memory that is passed to the next word.",
+                "By processing the text from right-to-left as well as left-to-right, the model gets a better memory of the sentence.",
+                "Every word in the sentence can directly look at and draw information from all other words simultaneously."
+            ],
+            correct: 3
+        }
+    ];
+
+    function renderQuiz(quizData, formId, quizIndex) {
+        const form = document.getElementById(formId);
+        quizData.forEach((item, index) => {
+            const block = document.createElement('div');
+            block.className = 'question-block';
+            block.id = q${quizIndex}-${index};
+
+            const title = document.createElement('span');
+            title.className = 'question-title';
+            title.textContent = ${index + 1}. ${item.q};
+            block.appendChild(title);
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+
+            item.options.forEach((opt, optIndex) => {
+                const label = document.createElement('label');
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.name = q${quizIndex}-${index}; // group by question
+                input.value = optIndex;
+                
+                label.appendChild(input);
+                label.appendChild(document.createTextNode(opt));
+                optionsDiv.appendChild(label);
+            });
+
+            block.appendChild(optionsDiv);
+            form.appendChild(block);
+        });
+    }
+
+    function checkQuiz(quizNum) {
+        const data = quizNum === 1 ? quiz1Data : quiz2Data;
+        const form = document.getElementById(form${quizNum});
+        let score = 0;
+
+        data.forEach((item, index) => {
+            const block = document.getElementById(q${quizNum}-${index});
+            const inputs = block.querySelectorAll('input[type="radio"]');
+            const labels = block.querySelectorAll('label');
+            let userSelected = -1;
+
+            // Reset styles
+            labels.forEach(l => {
+                l.classList.remove('correct-answer', 'wrong-answer');
+            });
+
+            // Find selected
+            inputs.forEach((input, i) => {
+                if(input.checked) userSelected = parseInt(i);
+            });
+
+            // Mark Correct Answer
+            labels[item.correct].classList.add('correct-answer');
+
+            // Check correctness
+            if(userSelected === item.correct) {
+                score++;
+            } else if (userSelected !== -1) {
+                // If wrong selection, mark it red
+                labels[userSelected].classList.add('wrong-answer');
+            }
+        });
+
+        alert(Ai obținut ${score} din ${data.length} la Quiz ${quizNum}!);
+    }
+
+    // Initialize
+    renderQuiz(quiz1Data, 'form1', 1);
+    renderQuiz(quiz2Data, 'form2', 2);
+
+</script>
+
+</body>
+</html>
